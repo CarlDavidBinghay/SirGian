@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusCode | Liquid Glass Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --white: #ffffff;
+            --white-95: rgba(255, 255, 255, 0.95);
+            --white-90: rgba(255, 255, 255, 0.9);
+            --white-80: rgba(255, 255, 255, 0.8);
+            --white-60: rgba(255, 255, 255, 0.6);
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --black: #000000;
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #93c5fd;
+            --accent: #8b5cf6;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            
+            /* Glass effects */
+            --glass-blur: blur(20px);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.12);
+            --shadow-xl: 0 30px 90px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--white);
+            background-image: 
+                radial-gradient(circle at 10% 20%, var(--gray-100) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, var(--gray-100) 0%, transparent 20%),
+                radial-gradient(circle at 50% 50%, var(--white) 0%, transparent 100%);
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            color: var(--gray-900);
+        }
+
+        /* Liquid Glass Background Elements */
+        .liquid-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            opacity: 0.7;
+        }
+
+        .liquid-blob {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gray-200), var(--gray-100));
+            filter: blur(40px);
+            opacity: 0.6;
+            animation: liquidMove 25s infinite ease-in-out;
+        }
+
+        .blob-1 {
+            width: 500px;
+            height: 500px;
+            top: -200px;
+            left: -200px;
+            background: linear-gradient(135deg, var(--gray-200), var(--gray-300));
+        }
+
+        .blob-2 {
+            width: 600px;
+            height: 600px;
+            bottom: -300px;
+            right: -200px;
+            background: linear-gradient(135deg, var(--gray-100), var(--gray-200));
+            animation-delay: 5s;
+        }
+
+        .blob-3 {
+            width: 400px;
+            height: 400px;
+            top: 50%;
+            left: 80%;
+            background: linear-gradient(135deg, var(--gray-300), var(--gray-200));
+            animation-delay: 10s;
+        }
+
+        @keyframes liquidMove {
+            0%, 100% { 
+                transform: translate(0, 0) scale(1);
+                border-radius: 50% 30% 70% 50% / 60% 40% 60% 40%;
+            }
+            25% { 
+                transform: translate(30px, 50px) scale(1.05);
+                border-radius: 40% 60% 40% 70% / 50% 50% 70% 50%;
+            }
+            50% { 
+                transform: translate(-20px, 30px) scale(0.95);
+                border-radius: 70% 40% 50% 40% / 40% 60% 40% 70%;
+            }
+            75% { 
+                transform: translate(40px, -20px) scale(1.1);
+                border-radius: 50% 70% 50% 40% / 60% 50% 70% 40%;
+            }
+        }
+
+        /* Floating Glass Particles */
+        .glass-particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .glass-particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            border: 1px solid var(--white-80);
+            animation: floatParticle 20s infinite linear;
+            box-shadow: 
+                inset 0 0 20px rgba(255, 255, 255, 0.8),
+                0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, 30px) rotate(90deg); }
+            50% { transform: translate(40px, 10px) rotate(180deg); }
+            75% { transform: translate(10px, 40px) rotate(270deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+
+        /* Main Container */
+        .main-container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            min-height: 700px;
+            position: relative;
+            z-index: 1;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Left Panel - Glass Card */
+        .glass-card {
+            flex: 1;
+            background: var(--white-95);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-radius: 24px;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 1px solid var(--white-80);
+            box-shadow: 
+                var(--shadow-lg),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+            margin-right: -30px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Right Panel - Login Form */
+        .login-form-container {
+            flex: 1;
+            background: var(--gray-100);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-radius: 24px;
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 1px solid var(--white-80);
+            box-shadow: 
+                var(--shadow-lg),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Logo */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: var(--white);
+            font-size: 24px;
+            box-shadow: var(--shadow-md);
+            animation: pulseIcon 3s infinite ease-in-out;
+        }
+
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--gray-900);
+        }
+
+        .logo-text span {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Card Content */
+        .card-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            color: var(--gray-900);
+        }
+
+        .card-subtitle {
+            font-size: 1.1rem;
+            color: var(--gray-600);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        /* Features List */
+        .features-list {
+            list-style: none;
+            margin-top: 30px;
+        }
+
+        .features-list li {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            color: var(--gray-800);
+        }
+
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--gray-200);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: var(--gray-700);
+            flex-shrink: 0;
+        }
+
+        .feature-text {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* Form Header */
+        .form-header {
+            margin-bottom: 40px;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--gray-900);
+        }
+
+        .form-subtitle {
+            color: var(--gray-600);
+            font-size: 1rem;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--gray-800);
+            font-size: 0.95rem;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 20px 16px 48px;
+            background: var(--white);
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--gray-900);
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            background: var(--white);
+        }
+
+        .form-input::placeholder {
+            color: var(--gray-400);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-500);
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+
+        .form-input:focus + .input-icon {
+            color: var(--primary);
+        }
+
+        /* Password Toggle */
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray-500);
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            padding: 5px;
+        }
+
+        .password-toggle:hover {
+            color: var(--gray-700);
+        }
+
+        /* Form Options */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            color: var(--gray-700);
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .forgot-link:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.6s;
+        }
+
+        .submit-btn:hover:before {
+            left: 100%;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 30px 0;
+            color: var(--gray-400);
+            font-size: 0.9rem;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--gray-300);
+        }
+
+        .divider span {
+            padding: 0 15px;
+        }
+
+        /* Social Login */
+        .social-login {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .social-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--white);
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            font-weight: 500;
+            color: var(--gray-800);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .social-btn:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            background: var(--gray-50);
+        }
+
+        .social-btn i {
+            font-size: 1.2rem;
+        }
+
+        .social-btn.google i {
+            color: #DB4437;
+        }
+
+        .social-btn.github i {
+            color: var(--gray-800);
+        }
+
+        /* Signup Link */
+        .signup-container {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--gray-600);
+            font-size: 0.95rem;
+        }
+
+        .signup-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 5px;
+            transition: all 0.3s;
+        }
+
+        .signup-link:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        /* Messages */
+        .message {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border-left: 4px solid var(--error);
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border-left: 4px solid var(--success);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--white);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .main-container {
+                flex-direction: column;
+                max-width: 600px;
+                min-height: auto;
+            }
+
+            .glass-card {
+                margin-right: 0;
+                margin-bottom: -30px;
+                padding: 40px 30px;
+                border-radius: 20px 20px 0 0;
+            }
+
+            .login-form-container {
+                padding: 50px 30px;
+                border-radius: 0 0 20px 20px;
+            }
+
+            .card-title {
+                font-size: 2rem;
+            }
+
+            .form-title {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .glass-card,
+            .login-form-container {
+                padding: 30px 25px;
+            }
+
+            .logo-text {
+                font-size: 24px;
+            }
+
+            .card-title {
+                font-size: 1.8rem;
+            }
+
+            .form-title {
+                font-size: 1.6rem;
+            }
+
+            .social-login {
+                flex-direction: column;
+            }
+
+            .form-options {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .blob-1,
+            .blob-2,
+            .blob-3 {
+                transform: scale(0.7);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .glass-card,
+            .login-form-container {
+                padding: 25px 20px;
+            }
+
+            .card-title {
+                font-size: 1.6rem;
+            }
+
+            .form-title {
+                font-size: 1.4rem;
+            }
+
+            .logo-container {
+                margin-bottom: 30px;
+            }
+
+            .form-input {
+                padding: 14px 16px 14px 44px;
+            }
+
+            .submit-btn {
+                padding: 16px;
+            }
+        }
+
+        /* Mobile Menu Toggle (for smaller screens) */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--white);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--gray-800);
+        }
+
+        @media (max-width: 992px) {
+            .mobile-menu-toggle {
+                display: flex;
+            }
+        }
+
+        /* Glass effect enhancements */
+        .glass-card::before,
+        .login-form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.3) 0%,
+                rgba(255, 255, 255, 0.1) 100%
+            );
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Liquid Glass Background -->
+    <div class="liquid-container">
+        <div class="liquid-blob blob-1"></div>
+        <div class="liquid-blob blob-2"></div>
+        <div class="liquid-blob blob-3"></div>
+    </div>
+
+    <!-- Floating Glass Particles -->
+    <div class="glass-particles" id="glassParticles"></div>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Glass Card -->
+        <div class="glass-card">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fas fa-code"></i>
+                </div>
+                <div class="logo-text">Nexus<span>Code</span></div>
+            </div>
+            
+            <h1 class="card-title">Build Faster with Liquid Glass UI</h1>
+            <p class="card-subtitle">Experience the future of web development with our cutting-edge design system. Sign in to access premium tools and resources.</p>
+            
+            <ul class="features-list">
+                <li>
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <span class="feature-text">Lightning-fast performance with optimized algorithms</span>
+                </li>
+                <li>
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <span class="feature-text">Enterprise-grade security with end-to-end encryption</span>
+                </li>
+                <li>
+                    <div class="feature-icon">
+                        <i class="fas fa-expand-arrows-alt"></i>
+                    </div>
+                    <span class="feature-text">Seamless scalability from startup to enterprise</span>
+                </li>
+                <li>
+                    <div class="feature-icon">
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    <span class="feature-text">Extensible plugin system with 100+ integrations</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Right Login Form -->
+        <div class="login-form-container">
+            <div class="form-header">
+                <h2 class="form-title">Welcome Back</h2>
+                <p class="form-subtitle">Sign in to continue to your NexusCode dashboard</p>
+            </div>
+
+            <!-- Error Message -->
+            <div class="message error-message" id="errorMessage">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText">Invalid email or password</span>
+            </div>
+
+            <!-- Success Message -->
+            <div class="message success-message" id="successMessage">
+                <i class="fas fa-check-circle"></i>
+                <span>Login successful! Redirecting...</span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <div class="input-container">
+                        <input type="email" id="email" class="form-input" placeholder="developer@example.com" required>
+                        <i class="fas fa-envelope input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-container">
+                        <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+                        <i class="fas fa-lock input-icon"></i>
+                        <button type="button" class="password-toggle" id="passwordToggle">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe" class="checkbox-label">Remember me for 30 days</label>
+                    </div>
+                    <a href="#" class="forgot-link">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <span id="btnText">Sign In</span>
+                    <div class="loading" id="loadingSpinner" style="display: none;"></div>
+                </button>
+            </form>
+
+            <div class="divider">
+                <span>Or continue with</span>
+            </div>
+
+            <div class="social-login">
+                <button type="button" class="social-btn google">
+                    <i class="fab fa-google"></i>
+                    <span>Google</span>
+                </button>
+                <button type="button" class="social-btn github">
+                    <i class="fab fa-github"></i>
+                    <span>GitHub</span>
+                </button>
+            </div>
+
+            <div class="signup-container">
+                Don't have an account?
+                <a href="#" class="signup-link">Create account</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create glass particles
+        function createGlassParticles() {
+            const particlesContainer = document.getElementById('glassParticles');
+            const particleCount = 20;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('glass-particle');
+                
+                // Random size between 3px and 10px
+                const size = Math.random() * 7 + 3;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Random position
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                // Random animation properties
+                const delay = Math.random() * 20;
+                const duration = 15 + Math.random() * 20;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Initialize particles on load
+        document.addEventListener('DOMContentLoaded', createGlassParticles);
+        
+        // Password toggle functionality
+        const passwordToggle = document.getElementById('passwordToggle');
+        const passwordInput = document.getElementById('password');
+        
+        passwordToggle.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            // Toggle eye icon
+            const eyeIcon = this.querySelector('i');
+            eyeIcon.classList.toggle('fa-eye');
+            eyeIcon.classList.toggle('fa-eye-slash');
+        });
+        
+        // Form submission
+        const loginForm = document.getElementById('loginForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const errorText = document.getElementById('errorText');
+        
+        // Demo credentials for testing
+        const demoCredentials = {
+            email: 'demo@nexuscode.com',
+            password: 'demo123'
+        };
+        
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            btnText.style.display = 'none';
+            loadingSpinner.style.display = 'inline-block';
+            
+            // Hide any previous messages
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                // Basic validation
+                if (!email || !password) {
+                    showError('Please fill in all fields');
+                    return;
+                }
+                
+                // Email validation
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    showError('Please enter a valid email address');
+                    return;
+                }
+                
+                // Check against demo credentials
+                if (email === demoCredentials.email && password === demoCredentials.password) {
+                    // Successful login
+                    showSuccess();
+                    
+                    // For demo, reset after 3 seconds
+                    setTimeout(() => {
+                        resetForm();
+                        alert('Login successful! In a real application, you would be redirected to the dashboard.');
+                    }, 2000);
+                    
+                } else {
+                    // Failed login
+                    showError('Invalid email or password. Try demo@nexuscode.com / demo123');
+                }
+            }, 1500);
+        });
+        
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessage.style.display = 'flex';
+            
+            // Reset button
+            submitBtn.disabled = false;
+            btnText.style.display = 'inline';
+            loadingSpinner.style.display = 'none';
+        }
+        
+        function showSuccess() {
+            successMessage.style.display = 'flex';
+            
+            // Keep button in loading state during redirect
+            btnText.textContent = 'Success!';
+            loadingSpinner.style.display = 'none';
+            btnText.style.display = 'inline';
+        }
+        
+        function resetForm() {
+            // Reset button
+            submitBtn.disabled = false;
+            btnText.textContent = 'Sign In';
+            loadingSpinner.style.display = 'none';
+            btnText.style.display = 'inline';
+            
+            // Hide messages
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+        }
+        
+        // Social login buttons
+        const googleBtn = document.querySelector('.social-btn.google');
+        const githubBtn = document.querySelector('.social-btn.github');
+        
+        googleBtn.addEventListener('click', function() {
+            alert('Google login would be implemented here.');
+        });
+        
+        githubBtn.addEventListener('click', function() {
+            alert('GitHub login would be implemented here.');
+        });
+        
+        // Forgot password link
+        const forgotLink = document.querySelector('.forgot-link');
+        forgotLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value || 'your email';
+            alert(`Password reset link would be sent to ${email}`);
+        });
+        
+        // Signup link
+        const signupLink = document.querySelector('.signup-link');
+        signupLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('You would be redirected to the signup page.');
+        });
+        
+        // Mobile menu toggle
+        const mobileToggle = document.getElementById('mobileToggle');
+        mobileToggle.addEventListener('click', function() {
+            const isExpanded = this.getAttribute('aria-expanded') === 'true';
+            this.setAttribute('aria-expanded', !isExpanded);
+            this.innerHTML = isExpanded ? '<i class="fas fa-bars"></i>' : '<i class="fas fa-times"></i>';
+            
+            // In a real app, this would toggle a mobile menu
+            alert('Mobile menu would open here in a complete implementation.');
+        });
+        
+        // Add input focus effects
+        const formInputs = document.querySelectorAll('.form-input');
+        formInputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'scale(1.01)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'scale(1)';
+            });
+        });
+        
+        // Auto-resize liquid blobs on window resize
+        window.addEventListener('resize', function() {
+            // Adjust blob sizes for mobile
+            const blobs = document.querySelectorAll('.liquid-blob');
+            const isMobile = window.innerWidth < 768;
+            
+            blobs.forEach(blob => {
+                if (isMobile) {
+                    blob.style.transform = 'scale(0.7)';
+                } else {
+                    blob.style.transform = 'scale(1)';
+                }
+            });
+        });
+        
+        // Initialize for current viewport
+        window.dispatchEvent(new Event('resize'));
+        
+        // Add subtle hover effect to glass card
+        const glassCard = document.querySelector('.glass-card');
+        const loginFormContainer = document.querySelector('.login-form-container');
+        
+        glassCard.addEventListener('mouseenter', () => {
+            glassCard.style.transform = 'translateX(-5px)';
+            loginFormContainer.style.transform = 'translateX(5px)';
+        });
+        
+        glassCard.addEventListener('mouseleave', () => {
+            glassCard.style.transform = 'translateX(0)';
+            loginFormContainer.style.transform = 'translateX(0)';
+        });
+    </script>
+</body>
+</html>

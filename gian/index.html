@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liquid Glass Dashboard & Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: #111827;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        /* Glass Effects */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04), 0 2px 4px rgba(0, 0, 0, 0.02), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.03);
+        }
+        
+        .glass-icon {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(255, 255, 255, 0.9) inset;
+            transition: all 0.3s ease;
+        }
+        
+        .glass-icon:hover {
+            background: rgba(255, 255, 255, 0.95);
+            transform: scale(1.05);
+        }
+        
+        .glass-sidebar {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(25px) saturate(200%);
+            border-right: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 5px 0 20px rgba(0, 0, 0, 0.02);
+        }
+        
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        
+        @keyframes blob {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+        
+        @keyframes shimmer {
+            from { background-position: -1000px 0; }
+            to { background-position: 1000px 0; }
+        }
+        
+        @keyframes ripple {
+            from { transform: scale(0); opacity: 1; }
+            to { transform: scale(4); opacity: 0; }
+        }
+        
+        @keyframes bubble-float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+            25% { transform: translateY(-20px) translateX(10px); opacity: 0.5; }
+            50% { transform: translateY(-40px) translateX(-5px); opacity: 0.7; }
+            75% { transform: translateY(-20px) translateX(-10px); opacity: 0.5; }
+        }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            80%, 100% { transform: scale(1.5); opacity: 0; }
+        }
+        
+        .float-animation { animation: float 6s ease-in-out infinite; }
+        .blob-effect { animation: blob 20s infinite ease-in-out; }
+        
+        /* Progress bars */
+        .progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa, #93c5fd);
+            transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shimmer 2s infinite linear;
+        }
+        
+        /* Status indicators */
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            box-shadow: 0 0 8px currentColor;
+            transition: transform 0.3s ease;
+        }
+        
+        .status-indicator:hover { transform: scale(1.3); }
+        .status-new { background-color: #3b82f6; color: #3b82f6; }
+        .status-updates { background-color: #10b981; color: #10b981; }
+        .status-review { background-color: #f59e0b; color: #f59e0b; }
+        
+        /* Interactive effects */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple 0.8s linear;
+            pointer-events: none;
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            pointer-events: none;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.3); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.2); }
+        
+        /* Typography */
+        .title-gradient {
+            background: linear-gradient(135deg, #111827 0%, #374151 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Icon Sidebar */
+        .sidebar-icon {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .sidebar-icon:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .sidebar-icon.active {
+            background: #111827;
+            color: white;
+        }
+        
+        .sidebar-icon.active::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 60%;
+            background: #111827;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* Task Card */
+        .task-card {
+            transition: all 0.3s ease;
+        }
+        
+        .task-card:hover {
+            transform: translateX(4px);
+        }
+        
+        /* Calendar Day */
+        .calendar-day {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .calendar-day:hover {
+            transform: scale(1.15);
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        /* Task Checkbox */
+        .task-checkbox {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .task-checkbox:hover {
+            border-color: #111827;
+            transform: scale(1.1);
+        }
+        
+        .task-checkbox.checked {
+            background: #111827;
+            border-color: #111827;
+        }
+        
+        /* Liquid Button */
+        .liquid-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .liquid-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+        
+        .liquid-btn:hover::before {
+            width: 200px;
+            height: 200px;
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        /* Pulse animation for status */
+        .pulse-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            border: 2px solid;
+            border-radius: 50%;
+            animation: pulse-ring 1.5s ease-out infinite;
+            pointer-events: none;
+        }
+        
+        /* Category colors */
+        .category-personal { background: linear-gradient(135deg, #ec4899, #f472b6); }
+        .category-work { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+        .category-urgent { background: linear-gradient(135deg, #ef4444, #f87171); }
+        .category-leisure { background: linear-gradient(135deg, #10b981, #34d399); }
+        
+        /* Sidebar enhancements */
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+        
+        .sidebar-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            margin-bottom: 12px;
+            padding-left: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            margin-bottom: 4px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: translateX(4px);
+        }
+        
+        .sidebar-item.active {
+            background: rgba(17, 24, 39, 0.1);
+            color: #111827;
+            font-weight: 500;
+        }
+        
+        .sidebar-item.active::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 70%;
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .sidebar-item-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .sidebar-item-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        /* User status */
+        .user-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        
+        .user-status.away {
+            background: rgba(249, 115, 22, 0.1);
+            color: #ea580c;
+            border-color: rgba(249, 115, 22, 0.2);
+        }
+        
+        /* Quick stats */
+        .quick-stat {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .quick-stat:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        /* Calendar enhancements */
+        .calendar-day.today {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .calendar-day.event {
+            position: relative;
+        }
+        
+        .calendar-day.event::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #ef4444;
+        }
+        
+        /* Task priority */
+        .task-priority {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .priority-high { background: linear-gradient(135deg, #ef4444, #f87171); }
+        .priority-medium { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .priority-low { background: linear-gradient(135deg, #10b981, #34d399); }
+        
+        /* Tag */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            margin-right: 4px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tag:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Sidebar tabs */
+        .sidebar-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-tab {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-tab.active {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Context Menu */
+        .context-menu {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 8px;
+            z-index: 1000;
+            min-width: 160px;
+            display: none;
+        }
+        
+        .context-menu-item {
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .context-menu-item:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Dropdown */
+        .dropdown {
+            position: relative;
+        }
+        
+        .dropdown-content {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 8px;
+            z-index: 1000;
+            min-width: 200px;
+            display: none;
+        }
+        
+        /* File preview */
+        .file-preview {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        
+        .file-preview-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        /* Mobile sidebar */
+        @media (max-width: 1024px) {
+            .mobile-sidebar-toggle {
+                display: block !important;
+            }
+        }
+        
+        .mobile-sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+        }
+        
+        .mobile-sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            z-index: 1000;
+            transition: left 0.3s ease;
+        }
+        
+        .mobile-sidebar.active {
+            left: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Notification System -->
+    <div id="notification-container" class="notification">
+        <div class="glass-card rounded-xl p-4 mb-2 flex items-center gap-3 shadow-lg">
+            <i class="fas fa-check-circle text-green-500"></i>
+            <div>
+                <p class="font-semibold" id="notification-title">Action Completed</p>
+                <p class="text-sm text-gray-600" id="notification-message">Your action was successful</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Context Menu -->
+    <div id="context-menu" class="context-menu">
+        <div class="context-menu-item" onclick="renameItem()">
+            <i class="fas fa-edit text-sm"></i>
+            <span>Rename</span>
+        </div>
+        <div class="context-menu-item" onclick="shareItem()">
+            <i class="fas fa-share text-sm"></i>
+            <span>Share</span>
+        </div>
+        <div class="context-menu-item" onclick="moveToFolder()">
+            <i class="fas fa-folder text-sm"></i>
+            <span>Move to Folder</span>
+        </div>
+        <div class="context-menu-item text-red-500" onclick="deleteItem()">
+            <i class="fas fa-trash text-sm"></i>
+            <span>Delete</span>
+        </div>
+    </div>
+    
+    <!-- File Preview Modal -->
+    <div id="file-preview" class="file-preview">
+        <div class="file-preview-content glass-card">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold" id="preview-title">File Preview</h3>
+                <button onclick="closePreview()" class="glass-icon w-10 h-10 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="preview-content">
+                <!-- Preview content will be loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Background elements -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-1/4 left-1/4 w-72 h-72 bg-blue-100/20 rounded-full blur-3xl blob-effect"></div>
+        <div class="absolute bottom-1/3 right-1/4 w-96 h-96 bg-gray-100/30 rounded-full blur-3xl" style="animation: blob 25s infinite ease-in-out;"></div>
+        <div class="absolute top-2/3 left-1/3 w-64 h-64 bg-indigo-100/10 rounded-full blur-3xl" style="animation: blob 30s infinite ease-in-out reverse;"></div>
+        <div id="bubbles-container"></div>
+    </div>
+    
+    <!-- Mobile Sidebar Toggle -->
+    <button class="mobile-sidebar-toggle glass-card w-12 h-12 rounded-xl flex items-center justify-center" onclick="toggleMobileSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <div class="flex h-screen overflow-hidden relative">
+        <!-- Mobile Sidebar -->
+        <aside id="mobile-sidebar" class="mobile-sidebar glass-sidebar lg:hidden">
+            <div class="p-6 h-full overflow-y-auto">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-xl font-bold">Menu</h2>
+                    <button onclick="toggleMobileSidebar()" class="glass-icon w-10 h-10 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="mobile-nav"></div>
+            </div>
+        </aside>
+        
+        <!-- Icon Sidebar -->
+        <aside class="w-20 flex-shrink-0 hidden lg:block">
+            <div class="glass-card h-full m-4 rounded-2xl p-4 flex flex-col items-center gap-4">
+                <!-- Logo -->
+                <div class="relative">
+                    <div class="sidebar-icon active w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer mb-2" 
+                         data-page="dashboard" 
+                         onclick="switchView('dashboard')"
+                         oncontextmenu="showIconContextMenu(event, 'dashboard')">
+                        <i class="fas fa-chart-pie text-lg"></i>
+                    </div>
+                    <span class="absolute -right-1 -top-1 w-5 h-5 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white text-xs flex items-center justify-center font-bold">LG</span>
+                </div>
+                
+                <div class="w-8 h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent my-2"></div>
+                
+                <!-- Navigation Icons -->
+                <div class="relative">
+                    <div class="sidebar-icon w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer mb-4" 
+                         data-page="planner" 
+                         onclick="switchView('planner')"
+                         oncontextmenu="showIconContextMenu(event, 'planner')">
+                        <i class="fas fa-calendar-alt text-lg"></i>
+                    </div>
+                    <span class="absolute -right-1 -top-1 badge" id="planner-badge">3</span>
+                </div>
+                
+                <div class="relative">
+                    <div class="sidebar-icon w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer mb-4" 
+                         onclick="toggleNotificationsPanel()"
+                         oncontextmenu="showIconContextMenu(event, 'notifications')">
+                        <i class="fas fa-bell text-lg"></i>
+                    </div>
+                    <span class="absolute -right-1 -top-1 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                    <span class="absolute -right-1 -top-1 pulse-ring" style="border-color: #ef4444;"></span>
+                </div>
+                
+                <div class="sidebar-icon w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer mb-4" 
+                     onclick="openFileManager()"
+                     oncontextmenu="showIconContextMenu(event, 'files')">
+                    <i class="fas fa-folder text-lg"></i>
+                </div>
+                
+                <div class="sidebar-icon w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer mb-4" 
+                     onclick="openTaskManager()"
+                     oncontextmenu="showIconContextMenu(event, 'tasks')">
+                    <i class="fas fa-tasks text-lg"></i>
+                </div>
+                
+                <div class="sidebar-icon w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer mb-4" 
+                     onclick="openAnalytics()"
+                     oncontextmenu="showIconContextMenu(event, 'analytics')">
+                    <i class="fas fa-chart-bar text-lg"></i>
+                </div>
+                
+                <div class="flex-1"></div>
+                
+                <!-- User Status -->
+                <div class="relative mb-4">
+                    <div class="sidebar-icon w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer bg-gradient-to-br from-blue-100 to-purple-100" 
+                         onclick="toggleUserStatus()"
+                         oncontextmenu="showIconContextMenu(event, 'profile')">
+                        <i id="userStatusIcon" class="fas fa-user text-blue-600 text-lg"></i>
+                    </div>
+                    <div id="userStatusIndicator" class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+                </div>
+                
+                <div class="w-8 h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent my-2"></div>
+                
+                <!-- Bottom Icons -->
+                <div class="sidebar-icon w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer mb-4" 
+                     onclick="openSettings()"
+                     oncontextmenu="showIconContextMenu(event, 'settings')">
+                    <i class="fas fa-cog text-lg"></i>
+                </div>
+                
+                <div class="sidebar-icon w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer" 
+                     onclick="openHelp()"
+                     oncontextmenu="showIconContextMenu(event, 'help')">
+                    <i class="fas fa-question-circle text-lg"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="flex flex-1 overflow-hidden">
+            <!-- Left Sidebar -->
+            <aside class="glass-sidebar w-72 flex-shrink-0 hidden lg:flex flex-col py-6 px-5">
+                <!-- Profile Section -->
+                <div class="sidebar-section">
+                    <div class="flex items-center mb-6">
+                        <div class="relative">
+                            <div class="glass-icon w-14 h-14 rounded-2xl flex items-center justify-center mr-4 cursor-pointer bg-gradient-to-br from-blue-100 to-purple-100" 
+                                 onclick="openProfileSettings()"
+                                 oncontextmenu="showProfileContextMenu(event)">
+                                <i class="fas fa-user text-blue-600 text-xl"></i>
+                            </div>
+                            <div class="absolute bottom-0 right-3 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-gray-900 text-lg">Alex Morgan</h3>
+                            <div class="flex items-center mt-1">
+                                <span class="user-status" id="mainUserStatus">Active</span>
+                                <span class="text-xs text-gray-500 ml-2">Product Director</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="glass-card rounded-xl p-4 mb-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-sm font-medium text-gray-700">Productivity</span>
+                            <span class="text-sm font-bold text-gray-900">87%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 87%"></div>
+                        </div>
+                        <div class="flex justify-between items-center mt-3 text-xs text-gray-500">
+                            <span>This Week</span>
+                            <span>+12% from last</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Search Bar -->
+                    <div class="relative mb-6">
+                        <i class="fas fa-search text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 text-sm"></i>
+                        <input type="text" 
+                               id="searchInput"
+                               class="w-full glass-card rounded-xl py-3 pl-10 pr-4 text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300/50 text-sm" 
+                               placeholder="Search documents, tasks..."
+                               onkeypress="handleSearch(event)"
+                               onfocus="showSearchSuggestions()">
+                        <!-- Search suggestions dropdown -->
+                        <div id="search-suggestions" class="dropdown-content hidden">
+                            <div class="p-2">
+                                <div class="text-xs text-gray-500 mb-2">Recent searches</div>
+                                <div class="space-y-1">
+                                    <div class="flex items-center p-2 rounded hover:bg-gray-100 cursor-pointer" onclick="searchFor('Q4 Report')">
+                                        <i class="fas fa-file-pdf text-red-500 text-xs mr-2"></i>
+                                        <span class="text-sm">Q4 Report</span>
+                                    </div>
+                                    <div class="flex items-center p-2 rounded hover:bg-gray-100 cursor-pointer" onclick="searchFor('UI Design')">
+                                        <i class="fas fa-paint-brush text-blue-500 text-xs mr-2"></i>
+                                        <span class="text-sm">UI Design</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Navigation Tabs -->
+                <div class="sidebar-tabs">
+                    <div class="sidebar-tab active" onclick="switchSidebarTab('projects')">Projects</div>
+                    <div class="sidebar-tab" onclick="switchSidebarTab('team')">Team</div>
+                    <div class="sidebar-tab" onclick="switchSidebarTab('recent')">Recent</div>
+                </div>
+                
+                <!-- Navigation Content -->
+                <div class="flex-1 overflow-y-auto">
+                    <!-- Projects Tab (Default) -->
+                    <div id="projects-tab" class="sidebar-section">
+                        <div class="sidebar-section-title">
+                            <span>Projects</span>
+                            <div class="flex items-center gap-2">
+                                <span class="badge">6</span>
+                                <i class="fas fa-plus text-xs cursor-pointer" onclick="createNewProject()"></i>
+                            </div>
+                        </div>
+                        <div id="sidebar-nav"></div>
+                    </div>
+                    
+                    <!-- Team Tab -->
+                    <div id="team-tab" class="sidebar-section hidden">
+                        <div class="sidebar-section-title">
+                            <span>Team Members</span>
+                            <div class="flex items-center gap-2">
+                                <span class="badge">8</span>
+                                <i class="fas fa-user-plus text-xs cursor-pointer" onclick="inviteTeamMember()"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-2" id="team-members"></div>
+                    </div>
+                    
+                    <!-- Recent Tab -->
+                    <div id="recent-tab" class="sidebar-section hidden">
+                        <div class="sidebar-section-title">
+                            <span>Recent Files</span>
+                            <i class="fas fa-filter text-xs cursor-pointer" onclick="filterRecentFiles()"></i>
+                        </div>
+                        <div class="space-y-2" id="recent-files"></div>
+                    </div>
+                    
+                    <!-- Quick Access -->
+                    <div class="sidebar-section mt-8">
+                        <div class="sidebar-section-title">
+                            <span>Quick Access</span>
+                            <i class="fas fa-cog text-xs cursor-pointer" onclick="configureQuickAccess()"></i>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="sidebar-item" onclick="openStarredItems()">
+                                <div class="sidebar-item-icon">
+                                    <i class="fas fa-star text-yellow-500"></i>
+                                </div>
+                                <span>Starred</span>
+                                <span class="badge ml-2" id="starred-count">12</span>
+                            </div>
+                            <div class="sidebar-item" onclick="openSharedWithMe()">
+                                <div class="sidebar-item-icon">
+                                    <i class="fas fa-share-alt text-blue-500"></i>
+                                </div>
+                                <span>Shared with me</span>
+                                <span class="badge ml-2" id="shared-count">5</span>
+                            </div>
+                            <div class="sidebar-item" onclick="openRecentlyViewed()">
+                                <div class="sidebar-item-icon">
+                                    <i class="fas fa-history text-gray-500"></i>
+                                </div>
+                                <span>Recently viewed</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tags Section -->
+                    <div class="sidebar-section mt-6">
+                        <div class="sidebar-section-title">
+                            <span>Tags</span>
+                            <i class="fas fa-plus text-xs cursor-pointer" onclick="addNewTag()"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="tag category-work" onclick="filterByTag('work')" oncontextmenu="showTagContextMenu(event, 'work')">
+                                <i class="fas fa-briefcase mr-1 text-xs"></i> Work
+                                <span class="ml-1 text-xs">12</span>
+                            </span>
+                            <span class="tag category-personal" onclick="filterByTag('personal')" oncontextmenu="showTagContextMenu(event, 'personal')">
+                                <i class="fas fa-user mr-1 text-xs"></i> Personal
+                                <span class="ml-1 text-xs">8</span>
+                            </span>
+                            <span class="tag category-urgent" onclick="filterByTag('urgent')" oncontextmenu="showTagContextMenu(event, 'urgent')">
+                                <i class="fas fa-exclamation mr-1 text-xs"></i> Urgent
+                                <span class="ml-1 text-xs">3</span>
+                            </span>
+                            <span class="tag category-leisure" onclick="filterByTag('leisure')" oncontextmenu="showTagContextMenu(event, 'leisure')">
+                                <i class="fas fa-gamepad mr-1 text-xs"></i> Leisure
+                                <span class="ml-1 text-xs">5</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bottom Section -->
+                <div class="mt-auto pt-6 border-t border-gray-300/50">
+                    <!-- Storage Indicator -->
+                    <div class="mb-4 cursor-pointer" onclick="openStorageManagement()">
+                        <div class="flex justify-between items-center mb-2 text-xs">
+                            <span class="text-gray-600">Storage</span>
+                            <span class="font-semibold">68% used</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 68%"></div>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1">42.8 GB of 64 GB</div>
+                    </div>
+                    
+                    <!-- Add Button -->
+                    <div class="dropdown mb-3">
+                        <button class="liquid-btn glass-card w-full flex items-center justify-center p-3 rounded-xl text-gray-900 font-semibold hover:bg-white/50 transition-colors"
+                                onclick="toggleAddDropdown()">
+                            <i class="fas fa-plus mr-2"></i> New
+                            <i class="fas fa-chevron-down ml-2 text-xs"></i>
+                        </button>
+                        <div id="add-dropdown" class="dropdown-content">
+                            <div class="context-menu-item" onclick="createNewDocument()">
+                                <i class="fas fa-file"></i>
+                                <span>New Document</span>
+                            </div>
+                            <div class="context-menu-item" onclick="createNewFolder()">
+                                <i class="fas fa-folder"></i>
+                                <span>New Folder</span>
+                            </div>
+                            <div class="context-menu-item" onclick="uploadFile()">
+                                <i class="fas fa-upload"></i>
+                                <span>Upload File</span>
+                            </div>
+                            <div class="context-menu-item" onclick="createNewTask()">
+                                <i class="fas fa-tasks"></i>
+                                <span>New Task</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status -->
+                    <div class="flex items-center justify-between text-xs text-gray-500">
+                        <span>Status: <span class="font-medium text-green-600">All systems operational</span></span>
+                        <span id="sidebar-time">14:30</span>
+                    </div>
+                </div>
+            </aside>
+            
+            <!-- Main Content -->
+            <main class="flex-1 overflow-y-auto p-6 lg:p-10">
+                <div class="max-w-7xl mx-auto">
+                    <!-- Header -->
+                    <header class="mb-10">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h1 class="text-4xl font-bold title-gradient mb-3">Dashboard</h1>
+                                <p class="text-gray-600 text-lg">Welcome back, Alex. Here's what's happening with your projects today.</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="glass-card rounded-full px-4 py-2 flex items-center gap-2 cursor-pointer" onclick="toggleLiveUpdates()">
+                                    <div id="live-indicator" class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <span class="text-sm font-medium">Live Updates</span>
+                                </div>
+                                <button class="liquid-btn glass-card w-10 h-10 rounded-xl flex items-center justify-center" onclick="refreshData()">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+                    
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10" id="stats-cards"></div>
+                    
+                    <!-- Main Content Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Left Column -->
+                        <div class="lg:col-span-2 space-y-8">
+                            <!-- Recent Projects -->
+                            <div class="glass-card rounded-2xl p-8">
+                                <div class="flex items-center justify-between mb-8">
+                                    <h2 class="text-2xl font-bold text-gray-900">Recent Projects</h2>
+                                    <a href="#" class="text-gray-600 hover:text-gray-900 font-medium transition-colors" onclick="viewAllProjects()">
+                                        View All <i class="fas fa-arrow-right ml-1"></i>
+                                    </a>
+                                </div>
+                                <div class="space-y-5" id="recent-projects"></div>
+                            </div>
+                            
+                            <!-- Team Activity -->
+                            <div class="glass-card rounded-2xl p-8">
+                                <h2 class="text-2xl font-bold text-gray-900 mb-8">Team Activity</h2>
+                                <div class="space-y-6" id="team-activity"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Column -->
+                        <div class="space-y-8">
+                            <!-- System Status -->
+                            <div class="glass-card rounded-2xl p-8">
+                                <h2 class="text-2xl font-bold text-gray-900 mb-8">System Status</h2>
+                                <div class="space-y-6" id="system-status"></div>
+                            </div>
+                            
+                            <!-- Quick Actions -->
+                            <div class="glass-card rounded-2xl p-8">
+                                <h2 class="text-2xl font-bold text-gray-900 mb-8">Quick Actions</h2>
+                                <div class="grid grid-cols-2 gap-4 mb-8" id="quick-actions"></div>
+                                <div class="flex justify-center">
+                                    <button class="glass-card w-16 h-16 rounded-2xl flex items-center justify-center float-animation hover:bg-white/50 transition-colors"
+                                            onclick="toggleQuickAddMenu()">
+                                        <i class="fas fa-plus text-2xl text-gray-900"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Footer -->
+                    <footer class="mt-12 pt-8 border-t border-gray-300/50 text-center">
+                        <p class="text-gray-500">Liquid Glass Dashboard & Planner • v3.0.0 • Updated just now</p>
+                    </footer>
+                </div>
+            </main>
+        </div>
+
+        <!-- Planner View -->
+        <div id="planner-view" class="hidden flex-1 overflow-hidden">
+            <!-- Main Content -->
+            <main class="flex-1 overflow-y-auto p-6">
+                <div class="max-w-7xl mx-auto">
+                    <!-- Header -->
+                    <div class="glass-card rounded-3xl p-6 mb-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h1 class="text-3xl font-bold text-gray-900 mb-1">Liquid Glass Planner</h1>
+                                <p class="text-gray-600">Wednesday, July 17, 2024 • 68% Productive</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="glass-card rounded-full px-5 py-2 flex items-center gap-2 cursor-pointer" onclick="toggleActiveStatus()">
+                                    <div id="activeIndicator" class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <span id="activeText" class="text-sm font-medium">Active</span>
+                                </div>
+                                <button class="liquid-btn glass-card w-10 h-10 rounded-xl flex items-center justify-center" onclick="toggleVoiceAssistant()">
+                                    <i id="micIcon" class="fas fa-microphone"></i>
+                                </button>
+                                <button class="liquid-btn bg-gray-900 text-white w-10 h-10 rounded-xl flex items-center justify-center" onclick="toggleAIAssistant()">
+                                    <i class="fas fa-robot"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Planner Stats Grid -->
+                    <div class="grid grid-cols-3 gap-6 mb-6">
+                        <div class="glass-card rounded-2xl p-6 cursor-pointer" onclick="viewUnplannedTasks()">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-xl bg-white/50 flex items-center justify-center">
+                                        <i class="fas fa-inbox text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-gray-900">Unplanned</h3>
+                                        <p class="text-sm text-gray-500">Ready to schedule</p>
+                                    </div>
+                                </div>
+                                <span class="text-3xl font-bold">2</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 25%"></div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 cursor-pointer" onclick="viewProgress()">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-xl bg-white/50 flex items-center justify-center">
+                                        <i class="fas fa-chart-line text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-gray-900">Progress</h3>
+                                        <p class="text-sm text-gray-500">Today's completion</p>
+                                    </div>
+                                </div>
+                                <span class="text-3xl font-bold">68%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 68%"></div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 cursor-pointer" onclick="viewCompletedTasks()">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-xl bg-white/50 flex items-center justify-center">
+                                        <i class="fas fa-check-circle text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-gray-900">Completed</h3>
+                                        <p class="text-sm text-gray-500">This week</p>
+                                    </div>
+                                </div>
+                                <span class="text-3xl font-bold">12</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 80%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Time & Calendar -->
+                    <div class="grid grid-cols-2 gap-6 mb-6">
+                        <!-- Clock -->
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h2 class="text-xl font-bold text-gray-900">Current Time</h2>
+                                <div class="w-10 h-10 rounded-xl bg-gray-900 flex items-center justify-center cursor-pointer" onclick="toggleTimeFormat()">
+                                    <i class="fas fa-clock text-white"></i>
+                                </div>
+                            </div>
+                            <div class="text-center mb-6">
+                                <div id="digitalClock" class="text-5xl font-bold text-gray-900 mb-2 font-mono">16:00</div>
+                                <p id="timeMessage" class="text-gray-600">Good afternoon • Productive time</p>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-gray-600">Day progress</span>
+                                    <span class="font-semibold">66%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 66%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calendar -->
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <div>
+                                    <h2 class="text-xl font-bold text-gray-900">July 2024</h2>
+                                    <p class="text-sm text-gray-500">Stay on schedule</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="liquid-btn glass-card w-8 h-8 rounded-lg flex items-center justify-center" onclick="prevMonth()">
+                                        <i class="fas fa-chevron-left text-sm"></i>
+                                    </button>
+                                    <button class="liquid-btn glass-card w-8 h-8 rounded-lg flex items-center justify-center" onclick="nextMonth()">
+                                        <i class="fas fa-chevron-right text-sm"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-7 gap-2 mb-4">
+                                <div class="text-center text-xs font-medium text-gray-500">M</div>
+                                <div class="text-center text-xs font-medium text-gray-500">T</div>
+                                <div class="text-center text-xs font-medium text-gray-500">W</div>
+                                <div class="text-center text-xs font-medium text-gray-500">T</div>
+                                <div class="text-center text-xs font-medium text-gray-500">F</div>
+                                <div class="text-center text-xs font-medium text-gray-500">S</div>
+                                <div class="text-center text-xs font-medium text-gray-500">S</div>
+                                
+                                <div class="calendar-day text-center py-2 text-gray-400 text-sm rounded-lg" onclick="selectDate(15, true)">15</div>
+                                <div class="calendar-day text-center py-2 text-gray-400 text-sm rounded-lg" onclick="selectDate(16, true)">16</div>
+                                <div class="text-center py-2" onclick="selectDate(17)">
+                                    <div class="w-8 h-8 rounded-full bg-gray-900 text-white flex items-center justify-center mx-auto font-semibold text-sm cursor-pointer">17</div>
+                                </div>
+                                <div class="calendar-day text-center py-2 text-sm rounded-lg" onclick="selectDate(18)">18</div>
+                                <div class="calendar-day text-center py-2 text-sm rounded-lg" onclick="selectDate(19)">19</div>
+                                <div class="calendar-day text-center py-2 text-sm rounded-lg" onclick="selectDate(20)">20</div>
+                                <div class="calendar-day text-center py-2 text-sm rounded-lg" onclick="selectDate(21)">21</div>
+                            </div>
+                            
+                            <div class="pt-4 border-t border-gray-200">
+                                <div class="flex items-center gap-2 text-sm text-gray-600">
+                                    <div class="w-2 h-2 bg-gray-900 rounded-full animate-pulse"></div>
+                                    <span>Today: 3 meetings • 2 deadlines</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tasks -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-bold text-gray-900">Recent Tasks</h2>
+                            <button class="liquid-btn glass-card px-4 py-2 rounded-xl flex items-center gap-2" onclick="addNewTask()">
+                                <i class="fas fa-plus"></i>
+                                <span>Add Task</span>
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-3" id="planner-tasks"></div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Sidebar - Todos -->
+            <aside class="w-96 flex-shrink-0 hidden lg:block">
+                <div class="p-6 h-full overflow-y-auto">
+                    <!-- User Profile Mini -->
+                    <div class="glass-card rounded-2xl p-4 mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="relative">
+                                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center cursor-pointer" onclick="openProfileSettings()">
+                                    <i class="fas fa-user text-blue-600 text-lg"></i>
+                                </div>
+                                <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-gray-900">Alex Morgan</h3>
+                                <p class="text-sm text-gray-500">Focus Time: 4h 22m</p>
+                            </div>
+                            <button class="liquid-btn glass-card w-10 h-10 rounded-xl flex items-center justify-center" onclick="openProfileSettings()">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Focus Mode -->
+                    <div class="glass-card rounded-2xl p-4 mb-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-gray-900">Focus Mode</h3>
+                            <div class="relative">
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="focusToggle" class="sr-only" onchange="toggleFocusMode()">
+                                    <div class="w-10 h-5 bg-gray-300 rounded-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5 peer-checked:bg-green-500"></div>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-gray-900 mb-1" id="focus-timer">90:00</div>
+                            <p class="text-sm text-gray-500" id="focus-status">Ready to start</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Upcoming Events -->
+                    <div class="glass-card rounded-2xl p-6 mb-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-bold text-gray-900">Upcoming Events</h2>
+                            <button class="liquid-btn glass-card w-8 h-8 rounded-lg flex items-center justify-center" onclick="addNewEvent()">
+                                <i class="fas fa-plus text-sm"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-4" id="upcoming-events"></div>
+                    </div>
+                    
+                    <!-- Todos -->
+                    <div class="glass-card rounded-2xl p-6 mb-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900 mb-2">My Todos</h2>
+                                <p class="text-sm text-gray-600">Stay organized</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="liquid-btn glass-card w-8 h-8 rounded-lg flex items-center justify-center" onclick="filterTodos('all')">
+                                    <i class="fas fa-list text-sm"></i>
+                                </button>
+                                <button class="liquid-btn glass-card w-8 h-8 rounded-lg flex items-center justify-center" onclick="filterTodos('today')">
+                                    <i class="fas fa-sun text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-2 mb-6">
+                            <input 
+                                type="text" 
+                                id="todoInput"
+                                placeholder="Add a new task..." 
+                                class="flex-1 glass-card px-4 py-3 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-gray-300/50"
+                                onkeypress="addTodoOnEnter(event)">
+                            <button class="liquid-btn glass-card w-12 h-12 rounded-xl flex items-center justify-center" onclick="addTodo()">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-4" id="todo-categories"></div>
+                    </div>
+                    
+                    <!-- Productivity Stats -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-6">Productivity</h3>
+                        <div class="space-y-5" id="productivity-stats"></div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="fixed bottom-6 left-1/2 transform -translate-x-1/2 glass-card px-6 py-3 rounded-full flex items-center gap-6 text-sm z-50 cursor-pointer" onclick="refreshData()">
+        <div class="flex items-center gap-2">
+            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            <span class="font-medium">Active</span>
+        </div>
+        <div class="text-gray-600">Updated: <span id="lastUpdated" class="text-gray-900 font-medium">Just now</span></div>
+        <div class="text-gray-600">Productivity: <span class="text-gray-900 font-semibold">87%</span></div>
+    </div>
+
+    <script>
+        // Enhanced Data structures
+        const data = {
+            stats: [
+                { icon: 'folder-open', value: '24', label: 'Active Projects', change: '+12%', changeColor: 'blue', progress: 85 },
+                { icon: 'users', value: '18', label: 'Team Members', change: '+5%', changeColor: 'green', progress: 65 },
+                { icon: 'clock', value: '7', label: 'Pending Reviews', change: '-3%', changeColor: 'yellow', progress: 30 },
+                { icon: 'chart-line', value: '92%', label: 'Productivity', change: '+24%', changeColor: 'purple', progress: 92 }
+            ],
+            navigation: [
+                { 
+                    title: 'Projects', 
+                    items: [
+                        { icon: 'chart-pie', label: 'Dashboard', active: true, count: 0 },
+                        { icon: 'book', label: 'Library', active: false, count: 12 },
+                        { icon: 'share-alt', label: 'Shared Projects', active: false, count: 5 },
+                        { icon: 'folder', label: 'All Projects', active: false, count: 24 },
+                        { icon: 'star', label: 'Favorites', active: false, count: 8 }
+                    ]
+                },
+                { 
+                    title: 'Status', 
+                    items: [
+                        { label: 'New', status: 'new', count: 3 },
+                        { label: 'Updates', status: 'updates', count: 7 },
+                        { label: 'Team Review', status: 'review', count: 2 }
+                    ]
+                },
+                { 
+                    title: 'Documents', 
+                    items: [
+                        { icon: 'file', label: 'Design Files', count: 15 },
+                        { icon: 'file-alt', label: 'Reports', count: 8 },
+                        { icon: 'file-contract', label: 'Contracts', count: 3 }
+                    ]
+                }
+            ],
+            projects: [
+                { icon: 'paint-brush', title: 'UI Redesign - iOS 26', time: '2 hours ago', progress: 85 },
+                { icon: 'mobile-alt', title: 'Mobile App Prototype', time: '1 day ago', progress: 42 },
+                { icon: 'chart-bar', title: 'Q4 Analytics Dashboard', time: '3 days ago', progress: 67 },
+                { icon: 'shopping-cart', title: 'E-commerce Platform', time: '1 week ago', progress: 24 }
+            ],
+            activities: [
+                { name: 'Sarah Chen', time: '45 min ago', action: 'Submitted design review for', project: 'iOS 26 Dashboard' },
+                { name: 'Marcus Johnson', time: '2 hours ago', action: 'Updated the', project: 'Q4 Analytics Report' },
+                { name: 'Elena Rodriguez', time: '5 hours ago', action: 'Commented on', project: 'Mobile App Prototype' },
+                { name: 'David Kim', time: '1 day ago', action: 'Shared', project: 'E-commerce Platform', suffix: 'with the team' }
+            ],
+            systemStatus: [
+                { icon: 'server', title: 'Server Load', subtitle: 'Primary Cluster', value: '68%', status: 'Optimal' },
+                { icon: 'database', title: 'Database', subtitle: 'Storage Usage', value: '42%', status: '1.2TB / 2.9TB' },
+                { icon: 'shield-alt', title: 'Security', subtitle: 'All Systems Secure', icon2: 'check-circle', iconColor: 'green' },
+                { icon: 'sync-alt', title: 'Backups', subtitle: 'Last: 2 hours ago', value: 'Auto', status: 'Enabled' }
+            ],
+            quickActions: [
+                { icon: 'file-import', label: 'Import', action: 'importData' },
+                { icon: 'share-alt', label: 'Share', action: 'shareDocument' },
+                { icon: 'print', label: 'Print', action: 'printDocument' },
+                { icon: 'download', label: 'Export', action: 'exportData' }
+            ],
+            tasks: [
+                { title: 'Complete project proposal', subtitle: 'Due tomorrow • Design Department', time: '2h', completed: false },
+                { title: 'Team meeting preparation', subtitle: 'Today 3:00 PM • Meeting Room B', time: '1h', completed: false },
+                { title: 'Email client updates', subtitle: 'Completed • 30 minutes ago', time: '30m', completed: true }
+            ],
+            todoCategories: [
+                { icon: 'sun', title: 'Today', subtitle: 'Current tasks', count: 4, items: ['Team standup', 'Design review'] },
+                { icon: 'calendar', title: 'Upcoming', subtitle: 'Next week', count: 6, items: ['Client presentation', 'Project deadline'] },
+                { icon: 'user', title: 'Personal', subtitle: 'Life tasks', count: 3, items: ['Gym workout', 'Grocery shopping'] }
+            ],
+            productivity: [
+                { label: 'Focus Time', value: '4h 30m', progress: 75 },
+                { label: 'Tasks Completed', value: '8/12', progress: 66 },
+                { label: 'Focus Score', value: '87%', progress: 87 }
+            ],
+            teamMembers: [
+                { name: 'Sarah Chen', role: 'UI Designer', status: 'online', tasks: 12 },
+                { name: 'Marcus Johnson', role: 'Backend Dev', status: 'online', tasks: 8 },
+                { name: 'Elena Rodriguez', role: 'Product Manager', status: 'away', tasks: 5 },
+                { name: 'David Kim', role: 'Frontend Dev', status: 'offline', tasks: 15 }
+            ],
+            recentFiles: [
+                { name: 'Q4 Report.pdf', type: 'pdf', size: '2.4 MB', time: '2 hours ago' },
+                { name: 'Wireframes.fig', type: 'figma', size: '8.7 MB', time: '1 day ago' },
+                { name: 'Budget.xlsx', type: 'excel', size: '1.2 MB', time: '2 days ago' },
+                { name: 'Meeting Notes.docx', type: 'word', size: '0.8 MB', time: '3 days ago' }
+            ],
+            upcomingEvents: [
+                { title: 'Team Standup', time: '9:00 AM', location: 'Zoom Room A', priority: 'high' },
+                { title: 'Client Presentation', time: '2:00 PM', location: 'Conference Room B', priority: 'medium' },
+                { title: 'Design Review', time: '4:30 PM', location: 'Design Studio', priority: 'low' }
+            ]
+        };
+
+        // State variables
+        let is24HourFormat = false;
+        let isVoiceAssistantActive = false;
+        let isAIAssistantActive = false;
+        let isActive = true;
+        let isFocusMode = false;
+        let focusTimer = 90 * 60; // 90 minutes in seconds
+        let focusInterval = null;
+        let currentSidebarTab = 'projects';
+        let todos = [];
+        let notifications = [
+            { id: 1, title: 'Meeting Reminder', message: 'Team standup in 15 minutes', read: false },
+            { id: 2, title: 'Task Due', message: 'Project proposal due tomorrow', read: false },
+            { id: 3, title: 'New Message', message: 'Sarah shared a document', read: false }
+        ];
+        let starredItems = 12;
+        let sharedItems = 5;
+        let liveUpdates = true;
+
+        // Notification System
+        function showNotification(title, message) {
+            const container = document.getElementById('notification-container');
+            const titleEl = document.getElementById('notification-title');
+            const messageEl = document.getElementById('notification-message');
+            
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            container.classList.add('show');
+            
+            setTimeout(() => {
+                container.classList.remove('show');
+            }, 3000);
+            
+            // Add to notifications list
+            notifications.unshift({
+                id: notifications.length + 1,
+                title,
+                message,
+                read: false
+            });
+            updateNotificationBadge();
+        }
+
+        function updateNotificationBadge() {
+            const unread = notifications.filter(n => !n.read).length;
+            const badge = document.querySelector('.sidebar-icon:nth-child(3) .badge');
+            if (badge) {
+                badge.textContent = unread;
+                badge.style.display = unread > 0 ? 'flex' : 'none';
+            }
+        }
+
+        // Mobile Sidebar
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        // Sidebar Tab Switching
+        function switchSidebarTab(tab) {
+            currentSidebarTab = tab;
+            
+            // Update tab UI
+            document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Hide all tabs
+            document.getElementById('projects-tab').classList.add('hidden');
+            document.getElementById('team-tab').classList.add('hidden');
+            document.getElementById('recent-tab').classList.add('hidden');
+            
+            // Show selected tab
+            document.getElementById(`${tab}-tab`).classList.remove('hidden');
+            
+            // Load tab data
+            if (tab === 'team') {
+                renderTeamMembers();
+            } else if (tab === 'recent') {
+                renderRecentFiles();
+            }
+            
+            showNotification('Tab Switched', `Now viewing ${tab}`);
+        }
+
+        // View switching
+        function switchView(view) {
+            const dashboardView = document.getElementById('dashboard-view');
+            const plannerView = document.getElementById('planner-view');
+            const iconSidebarIcons = document.querySelectorAll('.sidebar-icon[data-page]');
+            
+            if (view === 'planner') {
+                dashboardView.classList.add('hidden');
+                plannerView.classList.remove('hidden');
+                plannerView.classList.add('flex');
+                // Update active icon
+                iconSidebarIcons.forEach(icon => {
+                    icon.classList.remove('active');
+                    if (icon.getAttribute('data-page') === 'planner') {
+                        icon.classList.add('active');
+                    }
+                });
+            } else {
+                dashboardView.classList.remove('hidden');
+                dashboardView.classList.add('flex');
+                plannerView.classList.add('hidden');
+                plannerView.classList.remove('flex');
+                // Update active icon
+                iconSidebarIcons.forEach(icon => {
+                    icon.classList.remove('active');
+                    if (icon.getAttribute('data-page') === 'dashboard') {
+                        icon.classList.add('active');
+                    }
+                });
+            }
+            showNotification('View Changed', `Switched to ${view} view`);
+        }
+
+        // Profile Functions
+        function toggleUserStatus() {
+            const statusEl = document.getElementById('mainUserStatus');
+            const indicator = document.querySelector('#userStatusIndicator');
+            
+            if (statusEl.textContent === 'Active') {
+                statusEl.textContent = 'Away';
+                statusEl.classList.add('away');
+                indicator.classList.remove('bg-green-500');
+                indicator.classList.add('bg-yellow-500');
+                showNotification('Status Changed', 'You are now Away');
+            } else {
+                statusEl.textContent = 'Active';
+                statusEl.classList.remove('away');
+                indicator.classList.remove('bg-yellow-500');
+                indicator.classList.add('bg-green-500');
+                showNotification('Status Changed', 'You are now Active');
+            }
+        }
+
+        function openProfileSettings() {
+            showNotification('Profile Settings', 'Opening profile settings panel');
+            // Simulate opening settings
+            setTimeout(() => {
+                showNotification('Profile', 'Settings loaded successfully');
+            }, 500);
+        }
+
+        // File Management Functions
+        function openFileManager() {
+            showNotification('File Manager', 'Opening file explorer');
+        }
+
+        function openFilePreview(file) {
+            const modal = document.getElementById('file-preview');
+            const title = document.getElementById('preview-title');
+            const content = document.getElementById('preview-content');
+            
+            title.textContent = file.name;
+            content.innerHTML = `
+                <div class="text-center mb-6">
+                    <i class="fas fa-file-pdf text-red-500 text-6xl mb-4"></i>
+                    <p class="text-gray-600">${file.size} • ${file.time}</p>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Type:</span>
+                        <span class="font-semibold">${file.type.toUpperCase()}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Size:</span>
+                        <span class="font-semibold">${file.size}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Last modified:</span>
+                        <span class="font-semibold">${file.time}</span>
+                    </div>
+                </div>
+                <div class="flex gap-3 mt-8">
+                    <button class="flex-1 glass-card py-3 rounded-xl text-center" onclick="downloadFile('${file.name}')">
+                        <i class="fas fa-download mr-2"></i> Download
+                    </button>
+                    <button class="flex-1 glass-card py-3 rounded-xl text-center" onclick="shareFile('${file.name}')">
+                        <i class="fas fa-share mr-2"></i> Share
+                    </button>
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+        }
+
+        function closePreview() {
+            document.getElementById('file-preview').style.display = 'none';
+        }
+
+        function downloadFile(filename) {
+            showNotification('Download', `Downloading ${filename}...`);
+            closePreview();
+        }
+
+        function shareFile(filename) {
+            showNotification('Share', `Sharing ${filename}`);
+            closePreview();
+        }
+
+        // Task Management
+        function openTaskManager() {
+            showNotification('Task Manager', 'Opening task management');
+        }
+
+        function addNewTask() {
+            const task = prompt('Enter new task:');
+            if (task) {
+                data.tasks.unshift({
+                    title: task,
+                    subtitle: 'Added just now • No category',
+                    time: '0m',
+                    completed: false
+                });
+                renderPlannerTasks();
+                showNotification('Task Added', 'New task created successfully');
+            }
+        }
+
+        // Analytics
+        function openAnalytics() {
+            showNotification('Analytics', 'Opening analytics dashboard');
+        }
+
+        // Settings
+        function openSettings() {
+            showNotification('Settings', 'Opening settings panel');
+        }
+
+        // Help
+        function openHelp() {
+            showNotification('Help Center', 'Opening help documentation');
+        }
+
+        // Focus Mode
+        function toggleFocusMode() {
+            const toggle = document.getElementById('focusToggle');
+            const timer = document.getElementById('focus-timer');
+            const status = document.getElementById('focus-status');
+            
+            isFocusMode = !isFocusMode;
+            
+            if (isFocusMode) {
+                // Start focus timer
+                focusTimer = 90 * 60; // Reset to 90 minutes
+                focusInterval = setInterval(() => {
+                    focusTimer--;
+                    const minutes = Math.floor(focusTimer / 60);
+                    const seconds = focusTimer % 60;
+                    timer.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                    
+                    if (focusTimer <= 0) {
+                        clearInterval(focusInterval);
+                        status.textContent = 'Session completed!';
+                        showNotification('Focus Mode', 'Focus session completed!');
+                        toggle.checked = false;
+                        isFocusMode = false;
+                    }
+                }, 1000);
+                
+                status.textContent = 'Focus session in progress';
+                document.body.style.filter = 'brightness(0.95)';
+                showNotification('Focus Mode', 'Focus mode activated for 90 minutes');
+            } else {
+                // Stop focus timer
+                if (focusInterval) {
+                    clearInterval(focusInterval);
+                }
+                status.textContent = 'Ready to start';
+                timer.textContent = '90:00';
+                document.body.style.filter = 'none';
+                showNotification('Focus Mode', 'Focus mode deactivated');
+            }
+        }
+
+        // Search Functions
+        function showSearchSuggestions() {
+            const suggestions = document.getElementById('search-suggestions');
+            suggestions.style.display = 'block';
+            
+            // Hide suggestions when clicking outside
+            setTimeout(() => {
+                document.addEventListener('click', function hideSuggestions(e) {
+                    if (!e.target.closest('#searchInput') && !e.target.closest('#search-suggestions')) {
+                        suggestions.style.display = 'none';
+                        document.removeEventListener('click', hideSuggestions);
+                    }
+                });
+            }, 100);
+        }
+
+        function searchFor(term) {
+            document.getElementById('searchInput').value = term;
+            handleSearch({ key: 'Enter' });
+            document.getElementById('search-suggestions').style.display = 'none';
+        }
+
+        // Context Menu Functions
+        function showIconContextMenu(event, icon) {
+            event.preventDefault();
+            const menu = document.getElementById('context-menu');
+            menu.style.display = 'block';
+            menu.style.left = event.pageX + 'px';
+            menu.style.top = event.pageY + 'px';
+            
+            // Update menu items based on icon
+            menu.innerHTML = `
+                <div class="context-menu-item" onclick="pinIcon('${icon}')">
+                    <i class="fas fa-thumbtack"></i>
+                    <span>Pin to Taskbar</span>
+                </div>
+                <div class="context-menu-item" onclick="hideIcon('${icon}')">
+                    <i class="fas fa-eye-slash"></i>
+                    <span>Hide</span>
+                </div>
+                <div class="context-menu-item" onclick="customizeIcon('${icon}')">
+                    <i class="fas fa-palette"></i>
+                    <span>Customize</span>
+                </div>
+            `;
+            
+            // Hide menu when clicking elsewhere
+            setTimeout(() => {
+                document.addEventListener('click', function hideMenu() {
+                    menu.style.display = 'none';
+                    document.removeEventListener('click', hideMenu);
+                });
+            }, 100);
+        }
+
+        function showProfileContextMenu(event) {
+            event.preventDefault();
+            const menu = document.getElementById('context-menu');
+            menu.style.display = 'block';
+            menu.style.left = event.pageX + 'px';
+            menu.style.top = event.pageY + 'px';
+            
+            menu.innerHTML = `
+                <div class="context-menu-item" onclick="editProfile()">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit Profile</span>
+                </div>
+                <div class="context-menu-item" onclick="changeAvatar()">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Change Avatar</span>
+                </div>
+                <div class="context-menu-item" onclick="changeStatus()">
+                    <i class="fas fa-circle"></i>
+                    <span>Set Status</span>
+                </div>
+                <div class="context-menu-item" onclick="signOut()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sign Out</span>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.addEventListener('click', function hideMenu() {
+                    menu.style.display = 'none';
+                    document.removeEventListener('click', hideMenu);
+                });
+            }, 100);
+        }
+
+        function showTagContextMenu(event, tag) {
+            event.preventDefault();
+            const menu = document.getElementById('context-menu');
+            menu.style.display = 'block';
+            menu.style.left = event.pageX + 'px';
+            menu.style.top = event.pageY + 'px';
+            
+            menu.innerHTML = `
+                <div class="context-menu-item" onclick="renameTag('${tag}')">
+                    <i class="fas fa-edit"></i>
+                    <span>Rename Tag</span>
+                </div>
+                <div class="context-menu-item" onclick="changeTagColor('${tag}')">
+                    <i class="fas fa-palette"></i>
+                    <span>Change Color</span>
+                </div>
+                <div class="context-menu-item" onclick="deleteTag('${tag}')">
+                    <i class="fas fa-trash"></i>
+                    <span>Delete Tag</span>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.addEventListener('click', function hideMenu() {
+                    menu.style.display = 'none';
+                    document.removeEventListener('click', hideMenu);
+                });
+            }, 100);
+        }
+
+        // Context Menu Actions
+        function pinIcon(icon) {
+            showNotification('Pinned', `${icon} icon pinned to taskbar`);
+        }
+
+        function hideIcon(icon) {
+            showNotification('Hidden', `${icon} icon hidden`);
+        }
+
+        function customizeIcon(icon) {
+            showNotification('Customize', `Customizing ${icon} icon`);
+        }
+
+        function editProfile() {
+            showNotification('Edit Profile', 'Opening profile editor');
+        }
+
+        function changeAvatar() {
+            showNotification('Avatar', 'Opening avatar selector');
+        }
+
+        function changeStatus() {
+            showNotification('Status', 'Opening status settings');
+        }
+
+        function signOut() {
+            showNotification('Sign Out', 'Signing out...');
+            setTimeout(() => {
+                alert('You have been signed out. Redirecting to login...');
+            }, 1000);
+        }
+
+        function renameTag(tag) {
+            const newName = prompt(`Rename tag "${tag}" to:`);
+            if (newName) {
+                showNotification('Tag Renamed', `${tag} renamed to ${newName}`);
+            }
+        }
+
+        function changeTagColor(tag) {
+            showNotification('Tag Color', `Changing color for ${tag} tag`);
+        }
+
+        function deleteTag(tag) {
+            if (confirm(`Delete tag "${tag}"?`)) {
+                showNotification('Tag Deleted', `${tag} tag removed`);
+            }
+        }
+
+        // Dropdown Functions
+        function toggleAddDropdown() {
+            const dropdown = document.getElementById('add-dropdown');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+            
+            setTimeout(() => {
+                document.addEventListener('click', function hideDropdown(e) {
+                    if (!e.target.closest('.dropdown')) {
+                        dropdown.style.display = 'none';
+                        document.removeEventListener('click', hideDropdown);
+                    }
+                });
+            }, 100);
+        }
+
+        function createNewFolder() {
+            const name = prompt('Enter folder name:');
+            if (name) {
+                showNotification('Folder Created', `Folder "${name}" created successfully`);
+            }
+        }
+
+        function uploadFile() {
+            showNotification('Upload', 'Opening file upload dialog');
+        }
+
+        function createNewProject() {
+            const name = prompt('Enter project name:');
+            if (name) {
+                showNotification('Project Created', `Project "${name}" created successfully`);
+            }
+        }
+
+        function inviteTeamMember() {
+            const email = prompt('Enter email to invite:');
+            if (email) {
+                showNotification('Invitation Sent', `Invitation sent to ${email}`);
+            }
+        }
+
+        function filterRecentFiles() {
+            showNotification('Filter', 'Opening recent files filter options');
+        }
+
+        function openStarredItems() {
+            showNotification('Starred', 'Opening starred items');
+        }
+
+        function openSharedWithMe() {
+            showNotification('Shared', 'Opening shared items');
+        }
+
+        function openRecentlyViewed() {
+            showNotification('Recent', 'Opening recently viewed');
+        }
+
+        function configureQuickAccess() {
+            showNotification('Quick Access', 'Configuring quick access settings');
+        }
+
+        function openStorageManagement() {
+            showNotification('Storage', 'Opening storage management');
+        }
+
+        // Live Updates
+        function toggleLiveUpdates() {
+            liveUpdates = !liveUpdates;
+            const indicator = document.getElementById('live-indicator');
+            if (liveUpdates) {
+                indicator.classList.remove('bg-red-500');
+                indicator.classList.add('bg-green-500');
+                showNotification('Live Updates', 'Live updates enabled');
+            } else {
+                indicator.classList.remove('bg-green-500');
+                indicator.classList.add('bg-red-500');
+                showNotification('Live Updates', 'Live updates disabled');
+            }
+        }
+
+        // Notifications Panel
+        function toggleNotificationsPanel() {
+            showNotification('Notifications', `You have ${notifications.filter(n => !n.read).length} unread notifications`);
+            // Mark all as read
+            notifications.forEach(n => n.read = true);
+            updateNotificationBadge();
+        }
+
+        // Tag Filtering
+        function filterByTag(tag) {
+            showNotification('Filter Applied', `Filtering by ${tag} tag`);
+        }
+
+        // Quick Add Menu
+        function toggleQuickAddMenu() {
+            showNotification('Quick Add', 'Opening quick actions menu');
+        }
+
+        // Render Functions (Updated to include counts)
+        const renderNavigation = (containerId) => {
+            const container = document.getElementById(containerId);
+            container.innerHTML = data.navigation.map(section => `
+                <div class="mb-6">
+                    <div class="sidebar-section-title">
+                        <span>${section.title}</span>
+                    </div>
+                    <div class="space-y-1">
+                        ${section.items.map(item => `
+                            <div class="sidebar-item ${item.active ? 'active' : ''}" 
+                                 onclick="showNotification('${section.title}', '${item.label} selected')"
+                                 oncontextmenu="showItemContextMenu(event, '${item.label}')">
+                                ${item.icon ? `<div class="sidebar-item-icon">
+                                    <i class="fas fa-${item.icon} ${item.active ? 'text-blue-500' : 'text-gray-500'}"></i>
+                                </div>` : ''}
+                                ${item.status ? `<span class="status-indicator status-${item.status} mr-2"></span>` : ''}
+                                <div class="sidebar-item-content">
+                                    <span>${item.label}</span>
+                                    ${item.count > 0 ? `<span class="badge">${item.count}</span>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const renderTeamMembers = () => {
+            const container = document.getElementById('team-members');
+            container.innerHTML = data.teamMembers.map(member => `
+                <div class="sidebar-item" onclick="showTeamMemberDetails('${member.name}')">
+                    <div class="sidebar-item-icon">
+                        <i class="fas fa-user-circle ${member.status === 'online' ? 'text-green-500' : member.status === 'away' ? 'text-yellow-500' : 'text-gray-400'}"></i>
+                    </div>
+                    <div class="sidebar-item-content">
+                        <div>
+                            <div class="font-medium">${member.name}</div>
+                            <div class="text-xs text-gray-500">${member.role}</div>
+                        </div>
+                        <span class="badge">${member.tasks}</span>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const renderRecentFiles = () => {
+            const container = document.getElementById('recent-files');
+            container.innerHTML = data.recentFiles.map(file => {
+                let icon = 'fa-file';
+                let color = 'text-gray-500';
+                
+                if (file.type === 'pdf') {
+                    icon = 'fa-file-pdf';
+                    color = 'text-red-500';
+                } else if (file.type === 'figma') {
+                    icon = 'fa-figma';
+                    color = 'text-purple-500';
+                } else if (file.type === 'excel') {
+                    icon = 'fa-file-excel';
+                    color = 'text-green-500';
+                } else if (file.type === 'word') {
+                    icon = 'fa-file-word';
+                    color = 'text-blue-500';
+                }
+                
+                return `
+                <div class="sidebar-item" 
+                     onclick="openFilePreview(${JSON.stringify(file).replace(/"/g, '&quot;')})"
+                     oncontextmenu="showFileContextMenu(event, '${file.name}')">
+                    <div class="sidebar-item-icon">
+                        <i class="fas ${icon} ${color}"></i>
+                    </div>
+                    <div class="sidebar-item-content">
+                        <div>
+                            <div class="font-medium text-sm truncate max-w-[140px]">${file.name}</div>
+                            <div class="text-xs text-gray-500">${file.size} • ${file.time}</div>
+                        </div>
+                        <i class="fas fa-ellipsis-h text-gray-400"></i>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        };
+
+        const renderUpcomingEvents = () => {
+            const container = document.getElementById('upcoming-events');
+            container.innerHTML = data.upcomingEvents.map(event => {
+                let priorityClass = 'priority-high';
+                if (event.priority === 'medium') priorityClass = 'priority-medium';
+                if (event.priority === 'low') priorityClass = 'priority-low';
+                
+                return `
+                <div class="flex items-center p-3 rounded-lg bg-white/50 hover:bg-white/80 transition-colors cursor-pointer" 
+                     onclick="showEventDetails('${event.title}')">
+                    <div class="${priorityClass} task-priority"></div>
+                    <div class="flex-1">
+                        <h4 class="font-semibold text-gray-900">${event.title}</h4>
+                        <p class="text-sm text-gray-500">${event.time} • ${event.location}</p>
+                    </div>
+                    <i class="fas fa-bell text-gray-400"></i>
+                </div>
+                `;
+            }).join('');
+        };
+
+        // Additional render functions
+        const renderStatsCards = () => {
+            const container = document.getElementById('stats-cards');
+            container.innerHTML = data.stats.map((stat, i) => `
+                <div class="glass-card p-6 rounded-2xl cursor-pointer hover:shadow-xl transition-all duration-300" style="animation-delay: ${i * 0.1}s" onclick="showNotification('${stat.label}', 'Current: ${stat.value}')">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="glass-icon w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-${stat.changeColor}-100 to-${stat.changeColor}-50">
+                            <i class="fas fa-${stat.icon} text-${stat.changeColor}-600 text-xl"></i>
+                        </div>
+                        <span class="text-sm font-semibold px-3 py-1 rounded-full bg-${stat.changeColor}-100 text-${stat.changeColor}-800">${stat.change}</span>
+                    </div>
+                    <h3 class="text-3xl font-bold text-gray-900 mb-2">${stat.value}</h3>
+                    <p class="text-gray-600">${stat.label}</p>
+                    <div class="progress-bar mt-4">
+                        <div class="progress-fill" style="width: ${stat.progress}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const renderProjects = () => {
+            const container = document.getElementById('recent-projects');
+            container.innerHTML = data.projects.map(project => `
+                <div class="flex items-center p-5 rounded-xl border border-gray-200/70 hover:border-gray-300/70 hover:bg-gray-50/30 transition-all cursor-pointer group"
+                     onclick="showNotification('${project.title}', 'Progress: ${project.progress}%')">
+                    <div class="glass-icon w-12 h-12 rounded-xl flex items-center justify-center mr-5 bg-gradient-to-br from-blue-100 to-purple-100 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-${project.icon} text-blue-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-gray-900 text-lg">${project.title}</h4>
+                        <p class="text-gray-600">Last edited ${project.time}</p>
+                        <div class="progress-bar mt-3">
+                            <div class="progress-fill" style="width: ${project.progress}%"></div>
+                        </div>
+                    </div>
+                    <div class="text-right ml-5">
+                        <div class="text-gray-900 font-bold text-xl">${project.progress}%</div>
+                        <div class="text-sm text-gray-500">Complete</div>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const renderActivity = () => {
+            const container = document.getElementById('team-activity');
+            container.innerHTML = data.activities.map(activity => `
+                <div class="flex items-start cursor-pointer hover:bg-white/30 p-3 rounded-xl transition-colors" onclick="showNotification('${activity.name}', '${activity.action} ${activity.project}')">
+                    <div class="relative">
+                        <div class="glass-icon w-12 h-12 rounded-xl flex items-center justify-center mr-5 mt-1 bg-gradient-to-br from-blue-100 to-purple-100">
+                            <i class="fas fa-user-circle text-blue-600 text-xl"></i>
+                        </div>
+                        <div class="absolute bottom-0 right-4 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h4 class="font-bold text-gray-900">${activity.name}</h4>
+                            <span class="text-sm text-gray-500">${activity.time}</span>
+                        </div>
+                        <p class="text-gray-600">${activity.action} <span class="font-semibold text-gray-900">${activity.project}</span>${activity.suffix ? ' ' + activity.suffix : ''}</p>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const renderSystemStatus = () => {
+            const container = document.getElementById('system-status');
+            container.innerHTML = data.systemStatus.map(item => `
+                <div class="flex items-center justify-between cursor-pointer hover:bg-white/30 p-3 rounded-xl transition-colors" onclick="showNotification('${item.title}', 'Status: ${item.status || 'Normal'}')">
+                    <div class="flex items-center">
+                        <div class="glass-icon w-12 h-12 rounded-xl flex items-center justify-center mr-5 bg-gradient-to-br from-blue-100 to-purple-100">
+                            <i class="fas fa-${item.icon} text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-900">${item.title}</h4>
+                            <p class="text-gray-600">${item.subtitle}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        ${item.icon2 ? `<div class="text-${item.iconColor}-600 font-bold text-xl"><i class="fas fa-${item.icon2}"></i></div>` : ''}
+                        ${item.value ? `<div class="text-gray-900 font-bold text-xl">${item.value}</div>` : ''}
+                        ${item.status ? `<div class="text-sm text-gray-500">${item.status}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const renderQuickActions = () => {
+            const container = document.getElementById('quick-actions');
+            container.innerHTML = data.quickActions.map(action => `
+                <button class="glass-card flex flex-col items-center justify-center p-5 rounded-xl hover:bg-white/50 transition-colors hover:scale-105 transform duration-200"
+                        onclick="${action.action}()">
+                    <div class="glass-icon w-14 h-14 rounded-xl flex items-center justify-center mb-4 bg-gradient-to-br from-blue-100 to-purple-100">
+                        <i class="fas fa-${action.icon} text-blue-600 text-xl"></i>
+                    </div>
+                    <span class="font-semibold text-gray-900">${action.label}</span>
+                </button>
+            `).join('');
+        };
+
+        const renderPlannerTasks = () => {
+            const container = document.getElementById('planner-tasks');
+            container.innerHTML = data.tasks.map(task => `
+                <div class="task-card glass-card rounded-xl p-4 flex items-center gap-4 ${task.completed ? 'opacity-60' : ''} cursor-pointer hover:shadow-md"
+                     onclick="showNotification('Task', '${task.title}')">
+                    <div class="task-checkbox ${task.completed ? 'checked' : ''} w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center hover:scale-110 transition-transform">
+                        <i class="fas fa-check text-xs ${task.completed ? 'text-white' : 'text-transparent'}"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-gray-900 ${task.completed ? 'line-through' : ''}">${task.title}</h3>
+                        <p class="text-sm text-gray-500">${task.subtitle}</p>
+                    </div>
+                    <span class="text-gray-400 text-sm">${task.time}</span>
+                </div>
+            `).join('');
+        };
+
+        const renderTodoCategories = () => {
+            const container = document.getElementById('todo-categories');
+            container.innerHTML = data.todoCategories.map(cat => `
+                <div class="glass-card rounded-xl p-4 cursor-pointer hover:shadow-md transition-all" onclick="showNotification('${cat.title}', '${cat.count} tasks')">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
+                                <i class="fas fa-${cat.icon} text-blue-600 text-sm"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-sm">${cat.title}</h3>
+                                <p class="text-xs text-gray-500">${cat.subtitle}</p>
+                            </div>
+                        </div>
+                        <span class="text-xl font-bold">${cat.count}</span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        ${cat.items.map(item => `
+                            <div class="flex items-center gap-2 hover:bg-white/50 p-2 rounded-lg transition-colors">
+                                <div class="w-1.5 h-1.5 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full"></div>
+                                <span class="text-gray-700">${item}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const renderProductivityStats = () => {
+            const container = document.getElementById('productivity-stats');
+            container.innerHTML = data.productivity.map(stat => `
+                <div class="cursor-pointer hover:bg-white/30 p-3 rounded-xl transition-colors" onclick="showNotification('${stat.label}', '${stat.value}')">
+                    <div class="flex justify-between mb-2 text-sm">
+                        <span class="text-gray-700">${stat.label}</span>
+                        <span class="font-semibold">${stat.value}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${stat.progress}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        // Additional helper functions
+        function showTeamMemberDetails(name) {
+            showNotification('Team Member', `Viewing details for ${name}`);
+        }
+
+        function showEventDetails(title) {
+            showNotification('Event', `Viewing details for ${title}`);
+        }
+
+        function showItemContextMenu(event, item) {
+            event.preventDefault();
+            const menu = document.getElementById('context-menu');
+            menu.style.display = 'block';
+            menu.style.left = event.pageX + 'px';
+            menu.style.top = event.pageY + 'px';
+            
+            menu.innerHTML = `
+                <div class="context-menu-item" onclick="openItem('${item}')">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Open</span>
+                </div>
+                <div class="context-menu-item" onclick="starItem('${item}')">
+                    <i class="fas fa-star"></i>
+                    <span>Star</span>
+                </div>
+                <div class="context-menu-item" onclick="renameItem('${item}')">
+                    <i class="fas fa-edit"></i>
+                    <span>Rename</span>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.addEventListener('click', function hideMenu() {
+                    menu.style.display = 'none';
+                    document.removeEventListener('click', hideMenu);
+                });
+            }, 100);
+        }
+
+        function showFileContextMenu(event, filename) {
+            event.preventDefault();
+            const menu = document.getElementById('context-menu');
+            menu.style.display = 'block';
+            menu.style.left = event.pageX + 'px';
+            menu.style.top = event.pageY + 'px';
+            
+            menu.innerHTML = `
+                <div class="context-menu-item" onclick="openFile('${filename}')">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Open</span>
+                </div>
+                <div class="context-menu-item" onclick="downloadFile('${filename}')">
+                    <i class="fas fa-download"></i>
+                    <span>Download</span>
+                </div>
+                <div class="context-menu-item" onclick="shareFile('${filename}')">
+                    <i class="fas fa-share"></i>
+                    <span>Share</span>
+                </div>
+                <div class="context-menu-item text-red-500" onclick="deleteFile('${filename}')">
+                    <i class="fas fa-trash"></i>
+                    <span>Delete</span>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.addEventListener('click', function hideMenu() {
+                    menu.style.display = 'none';
+                    document.removeEventListener('click', hideMenu);
+                });
+            }, 100);
+        }
+
+        function openItem(item) {
+            showNotification('Open', `Opening ${item}`);
+        }
+
+        function starItem(item) {
+            starredItems++;
+            document.getElementById('starred-count').textContent = starredItems;
+            showNotification('Starred', `${item} added to starred items`);
+        }
+
+        function deleteFile(filename) {
+            if (confirm(`Delete ${filename}?`)) {
+                showNotification('Deleted', `${filename} deleted successfully`);
+            }
+        }
+
+        // Utility functions
+        const createElement = (html) => {
+            const template = document.createElement('template');
+            template.innerHTML = html.trim();
+            return template.content.firstChild;
+        };
+
+        const createRipple = (e) => {
+            const button = e.currentTarget;
+            const rect = button.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            const ripple = createElement(`
+                <span class="ripple" style="width: ${size}px; height: ${size}px; left: ${x}px; top: ${y}px;"></span>
+            `);
+            
+            button.style.position = 'relative';
+            button.style.overflow = 'hidden';
+            button.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 800);
+        };
+
+        const createBubbles = () => {
+            const container = document.getElementById('bubbles-container');
+            for (let i = 0; i < 15; i++) {
+                const bubble = createElement(`
+                    <div class="bubble" style="
+                        width: ${Math.random() * 40 + 10}px;
+                        height: ${Math.random() * 40 + 10}px;
+                        left: ${Math.random() * 100}%;
+                        top: ${Math.random() * 100}%;
+                        opacity: ${Math.random() * 0.4 + 0.1};
+                        animation: bubble-float ${Math.random() * 20 + 10}s ease-in-out infinite;
+                        animation-delay: ${Math.random() * 20}s;
+                    "></div>
+                `);
+                container.appendChild(bubble);
+            }
+        };
+
+        // Clock functions
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            
+            if (!is24HourFormat) {
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12 || 12;
+                const clockEl = document.getElementById('digitalClock');
+                if (clockEl) clockEl.textContent = `${hours}:${minutes} ${ampm}`;
+            } else {
+                const clockEl = document.getElementById('digitalClock');
+                if (clockEl) clockEl.textContent = `${hours.toString().padStart(2, '0')}:${minutes}`;
+            }
+        }
+        
+        function updateTimestamp() {
+            const now = new Date();
+            const el = document.getElementById('lastUpdated');
+            if (el) el.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function updateSidebarTime() {
+            const now = new Date();
+            const timeEl = document.getElementById('sidebar-time');
+            if (timeEl) {
+                timeEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+        }
+
+        // Keep existing functions from previous code
+        function handleSearch(event) {
+            if (event.key === 'Enter') {
+                const searchTerm = document.getElementById('searchInput').value;
+                showNotification('Search', `Searching for: "${searchTerm}"`);
+                console.log('Searching for:', searchTerm);
+            }
+        }
+
+        function createNewDocument() {
+            showNotification('New Document', 'Creating new document...');
+            console.log('Creating new document');
+            setTimeout(() => {
+                showNotification('Success', 'New document created successfully');
+            }, 1000);
+        }
+
+        function viewAllProjects() {
+            showNotification('All Projects', 'Loading all projects...');
+            console.log('Viewing all projects');
+        }
+
+        function viewUnplannedTasks() {
+            showNotification('Unplanned Tasks', 'Showing 2 unplanned tasks');
+            console.log('Viewing unplanned tasks');
+        }
+
+        function viewProgress() {
+            showNotification('Progress', 'Opening detailed progress view');
+            console.log('Viewing progress details');
+        }
+
+        function viewCompletedTasks() {
+            showNotification('Completed Tasks', 'Showing 12 completed tasks');
+            console.log('Viewing completed tasks');
+        }
+
+        function toggleTimeFormat() {
+            is24HourFormat = !is24HourFormat;
+            showNotification('Time Format', `Switched to ${is24HourFormat ? '24-hour' : '12-hour'} format`);
+            updateClock();
+        }
+
+        function toggleVoiceAssistant() {
+            isVoiceAssistantActive = !isVoiceAssistantActive;
+            const micIcon = document.getElementById('micIcon');
+            
+            if (isVoiceAssistantActive) {
+                micIcon.classList.remove('fa-microphone');
+                micIcon.classList.add('fa-microphone-slash');
+                showNotification('Voice Assistant', 'Voice assistant activated');
+                console.log('Voice assistant ON');
+            } else {
+                micIcon.classList.remove('fa-microphone-slash');
+                micIcon.classList.add('fa-microphone');
+                showNotification('Voice Assistant', 'Voice assistant deactivated');
+                console.log('Voice assistant OFF');
+            }
+        }
+
+        function toggleAIAssistant() {
+            isAIAssistantActive = !isAIAssistantActive;
+            showNotification('AI Assistant', `AI assistant ${isAIAssistantActive ? 'activated' : 'deactivated'}`);
+            console.log('AI Assistant toggled:', isAIAssistantActive);
+        }
+
+        function toggleActiveStatus() {
+            isActive = !isActive;
+            const indicator = document.getElementById('activeIndicator');
+            const text = document.getElementById('activeText');
+            
+            if (isActive) {
+                indicator.classList.remove('bg-red-500');
+                indicator.classList.add('bg-green-500');
+                text.textContent = 'Active';
+                showNotification('Status', 'You are now active');
+            } else {
+                indicator.classList.remove('bg-green-500');
+                indicator.classList.add('bg-red-500');
+                text.textContent = 'Away';
+                showNotification('Status', 'You are now away');
+            }
+        }
+
+        function prevMonth() {
+            showNotification('Calendar', 'Navigating to previous month');
+            console.log('Previous month');
+        }
+
+        function nextMonth() {
+            showNotification('Calendar', 'Navigating to next month');
+            console.log('Next month');
+        }
+
+        function selectDate(date, isPast = false) {
+            if (isPast) {
+                showNotification('Calendar', `Cannot select past date: ${date}`);
+            } else {
+                showNotification('Calendar', `Selected date: July ${date}, 2024`);
+                console.log('Selected date:', date);
+            }
+        }
+
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            if (input.value.trim()) {
+                todos.push(input.value.trim());
+                input.value = '';
+                showNotification('Todo', 'Task added to todos');
+                console.log('Added todo:', todos[todos.length - 1]);
+            }
+        }
+
+        function addTodoOnEnter(event) {
+            if (event.key === 'Enter') {
+                addTodo();
+            }
+        }
+
+        function refreshData() {
+            showNotification('Refresh', 'Refreshing dashboard data...');
+            console.log('Refreshing data');
+            
+            setTimeout(() => {
+                updateTimestamp();
+                showNotification('Refresh Complete', 'Data updated successfully');
+            }, 1500);
+        }
+
+        // Quick Actions Functions
+        function importData() {
+            showNotification('Import', 'Opening import dialog...');
+            console.log('Importing data');
+        }
+
+        function shareDocument() {
+            showNotification('Share', 'Opening share options...');
+            console.log('Sharing document');
+        }
+
+        function printDocument() {
+            showNotification('Print', 'Opening print dialog...');
+            console.log('Printing document');
+        }
+
+        function exportData() {
+            showNotification('Export', 'Exporting data...');
+            console.log('Exporting data');
+        }
+
+        // Setup task checkboxes
+        function setupTaskCheckboxes() {
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.task-checkbox')) {
+                    const checkbox = e.target.closest('.task-checkbox');
+                    e.stopPropagation();
+                    checkbox.classList.toggle('checked');
+                    const card = checkbox.closest('.task-card');
+                    card.classList.toggle('opacity-60');
+                    const title = card.querySelector('h3');
+                    title.classList.toggle('line-through');
+                    const icon = checkbox.querySelector('i');
+                    icon.classList.toggle('text-transparent');
+                    icon.classList.toggle('text-white');
+                    
+                    const taskTitle = card.querySelector('h3').textContent;
+                    const isCompleted = checkbox.classList.contains('checked');
+                    showNotification('Task Updated', `${isCompleted ? 'Completed' : 'Reopened'}: ${taskTitle}`);
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Render dashboard
+            renderStatsCards();
+            renderNavigation('sidebar-nav');
+            renderProjects();
+            renderActivity();
+            renderSystemStatus();
+            renderQuickActions();
+            
+            // Render planner
+            renderPlannerTasks();
+            renderTodoCategories();
+            renderProductivityStats();
+            renderUpcomingEvents();
+            renderTeamMembers();
+            renderRecentFiles();
+            
+            // Other initializations
+            createBubbles();
+            setupTaskCheckboxes();
+            updateClock();
+            updateTimestamp();
+            updateSidebarTime();
+            updateNotificationBadge();
+
+            // Add ripple effects
+            document.querySelectorAll('button, a').forEach(el => {
+                el.addEventListener('click', createRipple);
+            });
+
+            // Parallax effect
+            document.addEventListener('mousemove', (e) => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 20;
+                const y = (e.clientY / window.innerHeight - 0.5) * 20;
+                document.querySelectorAll('.blob-effect').forEach((blob, i) => {
+                    const speed = 0.5 + (i * 0.1);
+                    blob.style.transform = `translate(${x * speed}px, ${y * speed}px)`;
+                });
+            });
+
+            // Animate progress bars
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0';
+                    setTimeout(() => bar.style.width = width, 100);
+                });
+            }, 300);
+
+            // Update intervals
+            setInterval(updateClock, 1000);
+            setInterval(updateTimestamp, 30000);
+            setInterval(updateSidebarTime, 60000);
+            
+            // Initial notification
+            setTimeout(() => {
+                showNotification('Welcome', 'Dashboard loaded successfully!');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
